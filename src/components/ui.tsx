@@ -1,15 +1,28 @@
+"use client";
 import { clsx } from "clsx";
-import type { ButtonHTMLAttributes, InputHTMLAttributes, SelectHTMLAttributes, TextareaHTMLAttributes } from "react";
+import { createContext, useContext, useId } from "react";
+import type {
+  ButtonHTMLAttributes,
+  InputHTMLAttributes,
+  SelectHTMLAttributes,
+  TextareaHTMLAttributes,
+} from "react";
+const FieldLabelContext = createContext<string | undefined>(undefined);
 
 export function Card({
   children,
-  className
+  className,
 }: {
   children: React.ReactNode;
   className?: string;
 }) {
   return (
-    <section className={clsx("rounded-lg border border-line bg-paper/95 p-4 shadow-soft", className)}>
+    <section
+      className={clsx(
+        "rounded-lg border border-line bg-paper/95 p-4 shadow-soft",
+        className,
+      )}
+    >
       {children}
     </section>
   );
@@ -25,8 +38,9 @@ export function Button({
   const variants = {
     primary: "border-yen bg-yen text-white shadow-soft hover:bg-[#b85f05]",
     secondary: "border-line bg-cream text-ink hover:bg-peach/50",
-    ghost: "border-transparent bg-transparent text-muted hover:bg-peach/35 hover:text-ink",
-    danger: "border-[#f0c9c9] bg-[#fff6f6] text-[#9d2525] hover:bg-[#ffecec]"
+    ghost:
+      "border-transparent bg-transparent text-muted hover:bg-peach/35 hover:text-ink",
+    danger: "border-[#f0c9c9] bg-[#fff6f6] text-[#9d2525] hover:bg-[#ffecec]",
   };
 
   return (
@@ -34,7 +48,7 @@ export function Button({
       className={clsx(
         "inline-flex min-h-11 items-center justify-center gap-2 rounded-md border px-3.5 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-45",
         variants[variant],
-        className
+        className,
       )}
       {...props}
     />
@@ -43,22 +57,27 @@ export function Button({
 
 export function Field({
   label,
-  children
+  children,
 }: {
   label: string;
   children: React.ReactNode;
 }) {
+  const labelId = useId();
   return (
-    <label className="grid gap-1.5 text-xs font-medium text-muted">
-      <span>{label}</span>
-      {children}
-    </label>
+    <div className="grid gap-1.5 text-xs font-medium text-muted">
+      <span id={labelId}>{label}</span>
+      <FieldLabelContext.Provider value={labelId}>
+        {children}
+      </FieldLabelContext.Provider>
+    </div>
   );
 }
 
 export function Input(props: InputHTMLAttributes<HTMLInputElement>) {
+  const labelledBy = useContext(FieldLabelContext);
   return (
     <input
+      aria-labelledby={labelledBy}
       className="min-h-12 w-full rounded-md border border-line bg-cream px-3 text-base text-ink outline-none transition placeholder:text-[#b4a79b] focus:border-yen focus:ring-2 focus:ring-yen/20 md:text-sm"
       {...props}
     />
@@ -66,8 +85,10 @@ export function Input(props: InputHTMLAttributes<HTMLInputElement>) {
 }
 
 export function Select(props: SelectHTMLAttributes<HTMLSelectElement>) {
+  const labelledBy = useContext(FieldLabelContext);
   return (
     <select
+      aria-labelledby={labelledBy}
       className="min-h-12 w-full rounded-md border border-line bg-cream px-3 text-base text-ink outline-none transition focus:border-yen focus:ring-2 focus:ring-yen/20 md:text-sm"
       {...props}
     />
@@ -75,8 +96,10 @@ export function Select(props: SelectHTMLAttributes<HTMLSelectElement>) {
 }
 
 export function Textarea(props: TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  const labelledBy = useContext(FieldLabelContext);
   return (
     <textarea
+      aria-labelledby={labelledBy}
       className="min-h-24 w-full resize-none rounded-md border border-line bg-cream px-3 py-3 text-base text-ink outline-none transition placeholder:text-[#b4a79b] focus:border-yen focus:ring-2 focus:ring-yen/20 md:text-sm"
       {...props}
     />
@@ -85,7 +108,7 @@ export function Textarea(props: TextareaHTMLAttributes<HTMLTextAreaElement>) {
 
 export function EmptyState({
   title,
-  description
+  description,
 }: {
   title: string;
   description: string;

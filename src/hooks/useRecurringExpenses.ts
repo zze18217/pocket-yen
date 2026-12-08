@@ -1,132 +1,111 @@
 "use client";
-
-import { useEffect, useMemo, useState } from "react";
+import { useEffect } from "react";
 import {
+  useLocalData,
+  readLocalData,
+  writeLocalData,
+} from "@/hooks/useLocalData";
+import {
+  createExpense,
   createRecurringExpense,
-  loadRecurringExpenses,
-  saveRecurringExpenses,
-  updateRecurringExpense
+  defaultRecurringExpenses,
+  updateRecurringExpense,
 } from "@/lib/storage";
-import { currentMonthKey } from "@/lib/date";
-import type { ExpenseInput, RecurringExpense, RecurringExpenseInput } from "@/lib/types";
+import type {
+  Expense,
+  RecurringExpense,
+  RecurringExpenseInput,
+} from "@/lib/types";
 
-export function useRecurringExpenses() {
-  const [recurringExpenses, setRecurringExpenses] = useState<RecurringExpense[]>([]);
-  const [isReady, setIsReady] = useState(false);
-
-  useEffect(() => {
-    let isMounted = true;
-
-    queueMicrotask(() => {
-      if (!isMounted) return;
-      setRecurringExpenses(loadRecurringExpenses());
-      setIsReady(true);
-    });
-
-    return () => {
-      isMounted = false;
-    };
-  }, []);
-
-  const activeRecurringExpenses = useMemo(
-    () => recurringExpenses.filter((expense) => expense.active),
-    [recurringExpenses]
-  );
-
-  function commitRecurring(updater: (current: RecurringExpense[]) => RecurringExpense[]) {
-    setRecurringExpenses((current) => {
-      const next = updater(current);
-      saveRecurringExpenses(next);
-      return next;
-    });
-  }
-
-  function addRecurringExpense(input: RecurringExpenseInput) {
-    commitRecurring((current) => [...current, createRecurringExpense(input)]);
-  }
-
-  function editRecurringExpense(id: string, input: RecurringExpenseInput) {
-    commitRecurring((current) =>
-      current.map((expense) =>
-        expense.id === id ? updateRecurringExpense(expense, input) : expense
-      )
-    );
-  }
-
-  function deleteRecurringExpense(id: string) {
-    commitRecurring((current) => current.filter((expense) => expense.id !== id));
-  }
-
-  function toggleRecurringExpense(id: string) {
-    commitRecurring((current) =>
-      current.map((expense) =>
-        expense.id === id
-          ? { ...expense, active: !expense.active, updatedAt: new Date().toISOString() }
-          : expense
-      )
-    );
-  }
-
-  function renameCategory(oldName: string, newName: string) {
-    commitRecurring((current) =>
-      current.map((expense) =>
-        expense.category === oldName
-          ? { ...expense, category: newName, updatedAt: new Date().toISOString() }
-          : expense
-      )
-    );
-  }
-
-  function moveCategoryRecords(fromCategory: string, toCategory: string) {
-    renameCategory(fromCategory, toCategory);
-  }
-
-  function generateForMonth(month = currentMonthKey()) {
-    const generatedInputs: ExpenseInput[] = [];
-    commitRecurring((current) =>
-      current.map((recurring) => {
-        const shouldGenerate =
-          recurring.active &&
-          recurring.startMonth <= month &&
-          !recurring.generatedMonths.includes(month);
-
-        if (!shouldGenerate) return recurring;
-
-        generatedInputs.push({
-          date: dateForRecurring(month, recurring.dayOfMonth),
-          amount: recurring.amount,
-          category: recurring.category,
-          memo: recurring.memo ? `${recurring.name} - ${recurring.memo}` : recurring.name,
-          paymentMethod: ""
-        });
-
-        return {
-          ...recurring,
-          generatedMonths: [...recurring.generatedMonths, month],
-          updatedAt: new Date().toISOString()
-        };
-      })
-    );
-    return generatedInputs;
-  }
-
-  return {
-    recurringExpenses,
-    activeRecurringExpenses,
-    isReady,
-    addRecurringExpense,
-    editRecurringExpense,
-    deleteRecurringExpense,
-    toggleRecurringExpense,
-    renameCategory,
-    moveCategoryRecords,
-    generateForMonth
-  };
+const empty: RecurringExpense[] = [];
+export function recurringDate(month: string, day: number) {
+  const [year, m] = month.split("-").map(Number);
+  return `${month}-${String(Math.min(day, new Date(year, m, 0).getDate())).padStart(2, "0")}`;
 }
 
-function dateForRecurring(month: string, dayOfMonth: number) {
-  const [year, monthIndex] = month.split("-").map(Number);
-  const lastDay = new Date(year, monthIndex, 0).getDate();
-  const day = Math.min(Math.max(dayOfMonth, 1), lastDay);
-  return `${month}-${String(day).padStart(2, "0")}`;
+export function useRecurringExpenses() {
+  const {
+    value: recurringExpenses,
+    set,
+    isReady,
+  } = useLocalData("pocket-yen-recurring-expenses", empty);
+  useEffect(() => {
+    if (window.localStorage.getItem("pocket-yen-recurring-expenses") === null) {
+      writeLocalData(
+        "pocket-yen-recurring-expenses",
+        defaultRecurringExpenses(),
+      );
+    }
+  }, []);
+  const rename = (from: string, to: string) =>
+    set((current) =>
+      current.map((item) =>
+        item.category === from ? { ...item, category: to } : item,
+      ),
+    );
+  return {
+    recurringExpenses,
+    isReady,
+    activeRecurringExpenses: recurringExpenses.filter((item) => item.active),
+    addRecurringExpense: (input: RecurringExpenseInput) =>
+      set((current) => [...current, createRecurringExpense(input)]),
+    editRecurringExpense: (id: string, input: RecurringExpenseInput) =>
+      set((current) =>
+        current.map((item) =>
+          item.id === id ? updateRecurringExpense(item, input) : item,
+        ),
+      ),
+    deleteRecurringExpense: (id: string) =>
+      set((current) => current.filter((item) => item.id !== id)),
+    toggleRecurringExpense: (id: string) =>
+      set((current) =>
+        current.map((item) =>
+          item.id === id ? { ...item, active: !item.active } : item,
+        ),
+      ),
+    renameCategory: rename,
+    moveCategoryRecords: rename,
+    generateForMonth: (month: string) => {
+      const current = readLocalData<RecurringExpense[]>(
+        "pocket-yen-recurring-expenses",
+        [],
+      );
+      const records = readLocalData<Expense[]>("pocket-yen-expenses", []);
+      const additions: Expense[] = [];
+      const next = current.map((item) => {
+        if (
+          !item.active ||
+          item.startMonth > month ||
+          item.generatedMonths.includes(month)
+        )
+          return item;
+        const id = `recurring-${item.id}-${month}`;
+        if (
+          !records.some(
+            (record) =>
+              record.id === id ||
+              (record.recurringId === item.id &&
+                record.recurringMonth === month),
+          )
+        ) {
+          additions.push({
+            ...createExpense({
+              date: recurringDate(month, item.dayOfMonth),
+              amount: item.amount,
+              currency: item.currency ?? "JPY",
+              category: item.category,
+              memo: [item.name, item.memo].filter(Boolean).join(" · "),
+            }),
+            id,
+            recurringId: item.id,
+            recurringMonth: month,
+          });
+        }
+        return { ...item, generatedMonths: [...item.generatedMonths, month] };
+      });
+      writeLocalData("pocket-yen-expenses", [...additions, ...records]);
+      writeLocalData("pocket-yen-recurring-expenses", next);
+      return additions.length;
+    },
+  };
 }

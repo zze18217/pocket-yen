@@ -1,5 +1,5 @@
 "use client";
-
+import { usePreferences } from "@/components/PreferencesProvider";
 import { Download } from "lucide-react";
 import { useMemo, useState } from "react";
 import { ExpenseForm } from "@/components/ExpenseForm";
@@ -13,64 +13,78 @@ import { getCategoryDisplay } from "@/lib/categories";
 import { availableMonths, downloadCSV, filterByMonth } from "@/lib/expenses";
 import { currentMonthKey } from "@/lib/date";
 import type { Expense } from "@/lib/types";
-
 type CategoryFilter = string | "All";
-
 export default function RecordsPage() {
+  const { t, language } = usePreferences();
   const { categories } = useCategories();
   const { expenses, editExpense, deleteExpense } = useExpenses();
   const [selectedMonth, setSelectedMonth] = useState(currentMonthKey());
-  const [selectedCategory, setSelectedCategory] = useState<CategoryFilter>("All");
+  const [selectedCategory, setSelectedCategory] =
+    useState<CategoryFilter>("All");
   const [editingExpense, setEditingExpense] = useState<Expense | null>(null);
   const months = useMemo(() => availableMonths(expenses), [expenses]);
-
   const monthlyExpenses = useMemo(
     () => filterByMonth(expenses, selectedMonth),
-    [expenses, selectedMonth]
+    [expenses, selectedMonth],
   );
   const filteredExpenses = useMemo(() => {
     if (selectedCategory === "All") return monthlyExpenses;
-    return monthlyExpenses.filter((expense) => expense.category === selectedCategory);
+    return monthlyExpenses.filter(
+      (expense) => expense.category === selectedCategory,
+    );
   }, [monthlyExpenses, selectedCategory]);
-
   return (
     <>
       <PageHeader
-        title="支出记录"
-        description="查看所有记录，可按月份和分类筛选，也可以编辑或删除明细。"
+        title={t("支出记录")}
+        description={t(
+          "查看所有记录，可按月份和分类筛选，也可以编辑或删除明细。",
+        )}
       >
         <Button
           variant="secondary"
-          onClick={() => downloadCSV(expenses, "pocket-yen-all-records.csv")}
+          onClick={() =>
+            downloadCSV(expenses, "pocket-yen-all-records.csv", language)
+          }
         >
           <Download size={16} aria-hidden="true" />
-          导出全部
+          {t("导出全部")}
         </Button>
         <Button
           variant="secondary"
           onClick={() =>
-            downloadCSV(monthlyExpenses, `pocket-yen-${selectedMonth}-records.csv`)
+            downloadCSV(
+              monthlyExpenses,
+              `pocket-yen-${selectedMonth}-records.csv`,
+              language,
+            )
           }
         >
           <Download size={16} aria-hidden="true" />
-          导出本月
+          {t("导出本月")}
         </Button>
       </PageHeader>
 
       <Card className="mb-4">
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="月份">
-            <MonthSelect months={months} value={selectedMonth} onChange={setSelectedMonth} />
+          <Field label={t("月份")}>
+            <MonthSelect
+              months={months}
+              value={selectedMonth}
+              onChange={setSelectedMonth}
+            />
           </Field>
-          <Field label="分类">
+          <Field label={t("分类")}>
             <Select
               value={selectedCategory}
-              onChange={(event) => setSelectedCategory(event.target.value as CategoryFilter)}
+              onChange={(event) =>
+                setSelectedCategory(event.target.value as CategoryFilter)
+              }
             >
-              <option value="All">全部分类</option>
+              <option value="All">{t("全部分类")}</option>
               {categories.map((category) => (
                 <option key={category.id} value={category.name}>
-                  {getCategoryDisplay(categories, category.name)}
+                  {t(getCategoryDisplay(categories, category.name))}
                 </option>
               ))}
             </Select>
@@ -81,14 +95,16 @@ export default function RecordsPage() {
       {editingExpense ? (
         <Card className="mb-4">
           <div className="mb-3">
-            <h2 className="text-sm font-semibold">编辑记录</h2>
-            <p className="mt-1 text-xs text-muted">更改只会保存在当前浏览器中。</p>
+            <h2 className="text-sm font-semibold">{t("编辑记录")}</h2>
+            <p className="mt-1 text-xs text-muted">
+              {t("更改只会保存在当前浏览器中。")}
+            </p>
           </div>
           <ExpenseForm
             categories={categories}
             key={editingExpense.id}
             expense={editingExpense}
-            submitLabel="更新记录"
+            submitLabel={t("更新记录")}
             onCancel={() => setEditingExpense(null)}
             onSubmit={(input) => {
               editExpense(editingExpense.id, input);

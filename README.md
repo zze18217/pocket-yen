@@ -1,6 +1,6 @@
 # Pocket Yen
 
-面向在日留学生的日元记账工具，使用 Next.js App Router、TypeScript、Tailwind CSS 和 Recharts。
+日常生活记账工具。默认日语，支持中文、English 切换，可自定义分类与支付方式、多币种记账、在线汇率换算及月度固定支出。使用 Next.js App Router、TypeScript、Tailwind CSS 和 Recharts。
 
 ## 本地运行
 
@@ -38,3 +38,7 @@ GITHUB_PAGES=true PAGES_BASE_PATH=/pocket-yen npm run build
 支出、自定义分类和固定支出保存在当前浏览器的 localStorage 中，不上传到 GitHub。
 本地预览与线上网址使用独立的浏览器存储；更换设备或浏览器不会自动同步。
 CSV 导出可备份支出记录。清除网站数据会移除该浏览器中保存的数据。
+
+旧记录没有 currency 字段时按 JPY 处理。切换基准币种不会修改历史原始金额。
+汇率由 ExchangeRate-API 的免密钥开放接口提供，每日更新一次，显示供应商更新时间。
+断网时使用缓存；没有所需汇率时不合并不同币种，以避免错误统计。汇率属于参考牌价，并非逐秒交易报价。

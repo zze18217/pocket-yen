@@ -1,5 +1,5 @@
 import { format, isValid, parseISO } from "date-fns";
-import { zhCN } from "date-fns/locale";
+import { locales, type Language } from "@/lib/i18n";
 
 export function todayISO() {
   return format(new Date(), "yyyy-MM-dd");
@@ -13,22 +13,30 @@ export function currentMonthKey() {
   return format(new Date(), "yyyy-MM");
 }
 
-export function displayDate(date: string) {
+export function displayDate(date: string, language: Language = "ja") {
   const parsed = parseISO(date);
   if (!isValid(parsed)) return date;
-  return format(parsed, "yyyy年M月d日", { locale: zhCN });
+  return new Intl.DateTimeFormat(locales[language], {
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  }).format(parsed);
 }
 
-export function displayMonth(month: string) {
+export function displayMonth(month: string, language: Language = "ja") {
   const parsed = parseISO(`${month}-01`);
   if (!isValid(parsed)) return month;
-  return format(parsed, "yyyy年M月", { locale: zhCN });
+  return new Intl.DateTimeFormat(locales[language], {
+    year: "numeric",
+    month: "long",
+  }).format(parsed);
 }
 
 export function daysElapsedInMonth(month: string) {
   const now = new Date();
   const [year, monthIndex] = month.split("-").map(Number);
   const lastDay = new Date(year, monthIndex, 0).getDate();
-  const isCurrentMonth = now.getFullYear() === year && now.getMonth() + 1 === monthIndex;
+  const isCurrentMonth =
+    now.getFullYear() === year && now.getMonth() + 1 === monthIndex;
   return isCurrentMonth ? now.getDate() : lastDay;
 }

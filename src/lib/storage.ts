@@ -4,9 +4,10 @@ import {
   type Expense,
   type ExpenseInput,
   type RecurringExpense,
-  type RecurringExpenseInput
+  type RecurringExpenseInput,
 } from "@/lib/types";
 import { currentMonthKey } from "@/lib/date";
+import { roundAmount } from "@/lib/currency";
 
 const storageKey = "pocket-yen-expenses";
 const categoriesStorageKey = "pocket-yen-categories";
@@ -61,17 +62,14 @@ function safeParseCategories(value: string | null): CategoryDefinition[] {
 
 export function loadCategories() {
   if (typeof window === "undefined") return defaultCategoryDefinitions;
-  const saved = safeParseCategories(window.localStorage.getItem(categoriesStorageKey));
-  const savedIds = new Set(saved.map((category) => category.id));
-  const missingDefaults = defaultCategoryDefinitions.filter((category) => !savedIds.has(category.id));
-  return [...saved, ...missingDefaults];
+  return safeParseCategories(window.localStorage.getItem(categoriesStorageKey));
 }
 
 export function saveCategories(categories: CategoryDefinition[]) {
   window.localStorage.setItem(categoriesStorageKey, JSON.stringify(categories));
 }
 
-function defaultRecurringExpenses(): RecurringExpense[] {
+export function defaultRecurringExpenses(): RecurringExpense[] {
   const month = currentMonthKey();
   const now = new Date().toISOString();
   return [
@@ -87,7 +85,7 @@ function defaultRecurringExpenses(): RecurringExpense[] {
       active: true,
       generatedMonths: [],
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     },
     {
       id: "default-phone",
@@ -101,7 +99,7 @@ function defaultRecurringExpenses(): RecurringExpense[] {
       active: true,
       generatedMonths: [],
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     },
     {
       id: "default-health-insurance",
@@ -115,7 +113,7 @@ function defaultRecurringExpenses(): RecurringExpense[] {
       active: true,
       generatedMonths: [],
       createdAt: now,
-      updatedAt: now
+      updatedAt: now,
     },
     {
       id: "default-subscriptions",
@@ -129,8 +127,8 @@ function defaultRecurringExpenses(): RecurringExpense[] {
       active: true,
       generatedMonths: [],
       createdAt: now,
-      updatedAt: now
-    }
+      updatedAt: now,
+    },
   ];
 }
 
@@ -172,11 +170,14 @@ export function createExpense(input: ExpenseInput): Expense {
 
   return {
     ...input,
-    id: random ? crypto.randomUUID() : `${now}-${Math.random().toString(16).slice(2)}`,
-    amount: Math.round(Number(input.amount)),
+    id: random
+      ? crypto.randomUUID()
+      : `${now}-${Math.random().toString(16).slice(2)}`,
+    amount: roundAmount(Number(input.amount), input.currency ?? "JPY"),
+    currency: input.currency ?? "JPY",
     memo: input.memo.trim(),
     createdAt: now,
-    updatedAt: now
+    updatedAt: now,
   };
 }
 
@@ -188,62 +189,79 @@ export function updateExpense(existing: Expense, input: ExpenseInput): Expense {
   return {
     ...existing,
     ...input,
-    amount: Math.round(Number(input.amount)),
+    amount: roundAmount(
+      Number(input.amount),
+      input.currency ?? existing.currency ?? "JPY",
+    ),
+    currency: input.currency ?? existing.currency ?? "JPY",
     memo: input.memo.trim(),
-    updatedAt: new Date().toISOString()
+    updatedAt: new Date().toISOString(),
   };
 }
 
-export function createCategory(input: Omit<CategoryDefinition, "id" | "createdAt" | "updatedAt">) {
+export function createCategory(
+  input: Omit<CategoryDefinition, "id" | "createdAt" | "updatedAt">,
+) {
   const now = new Date().toISOString();
   const random = typeof crypto !== "undefined" && "randomUUID" in crypto;
 
   return {
     ...input,
-    id: random ? crypto.randomUUID() : `${now}-${Math.random().toString(16).slice(2)}`,
+    id: random
+      ? crypto.randomUUID()
+      : `${now}-${Math.random().toString(16).slice(2)}`,
     name: input.name.trim(),
     createdAt: now,
-    updatedAt: now
+    updatedAt: now,
   };
 }
 
 export function updateCategory(
   existing: CategoryDefinition,
-  input: Pick<CategoryDefinition, "name" | "icon" | "color">
+  input: Pick<CategoryDefinition, "name" | "icon" | "color">,
 ) {
   return {
     ...existing,
     ...input,
     name: input.name.trim(),
-    updatedAt: new Date().toISOString()
+    updatedAt: new Date().toISOString(),
   };
 }
 
-export function createRecurringExpense(input: RecurringExpenseInput): RecurringExpense {
+export function createRecurringExpense(
+  input: RecurringExpenseInput,
+): RecurringExpense {
   const now = new Date().toISOString();
   const random = typeof crypto !== "undefined" && "randomUUID" in crypto;
 
   return {
     ...input,
-    id: random ? crypto.randomUUID() : `${now}-${Math.random().toString(16).slice(2)}`,
-    amount: Math.round(Number(input.amount)),
+    id: random
+      ? crypto.randomUUID()
+      : `${now}-${Math.random().toString(16).slice(2)}`,
+    amount: roundAmount(Number(input.amount), input.currency ?? "JPY"),
+    currency: input.currency ?? "JPY",
     dayOfMonth: Math.max(1, Math.min(31, Math.round(Number(input.dayOfMonth)))),
     frequency: "monthly",
     generatedMonths: [],
     createdAt: now,
-    updatedAt: now
+    updatedAt: now,
   };
 }
 
 export function updateRecurringExpense(
   existing: RecurringExpense,
-  input: RecurringExpenseInput
+  input: RecurringExpenseInput,
 ): RecurringExpense {
   return {
     ...existing,
     ...input,
-    amount: Math.round(Number(input.amount)),
+    amount: roundAmount(
+      Number(input.amount),
+      input.currency ?? existing.currency ?? "JPY",
+    ),
+    currency: input.currency ?? existing.currency ?? "JPY",
     dayOfMonth: Math.max(1, Math.min(31, Math.round(Number(input.dayOfMonth)))),
-    updatedAt: new Date().toISOString()
+    updatedAt: new Date().toISOString(),
   };
 }

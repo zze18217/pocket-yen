@@ -38,7 +38,7 @@ export const warmCategoryColors = [
   "#a16207",
   "#9a3412",
   "#78350f",
-  "#8f4a2f"
+  "#8f4a2f",
 ] as const;
 
 export const defaultCategoryDefinitions: CategoryDefinition[] = [
@@ -49,7 +49,7 @@ export const defaultCategoryDefinitions: CategoryDefinition[] = [
     color: "#d97706",
     group: "food",
     createdAt: defaultCreatedAt,
-    updatedAt: defaultCreatedAt
+    updatedAt: defaultCreatedAt,
   },
   {
     id: "convenience-store",
@@ -58,7 +58,7 @@ export const defaultCategoryDefinitions: CategoryDefinition[] = [
     color: "#f59e0b",
     group: "convenience",
     createdAt: defaultCreatedAt,
-    updatedAt: defaultCreatedAt
+    updatedAt: defaultCreatedAt,
   },
   {
     id: "rent",
@@ -67,7 +67,7 @@ export const defaultCategoryDefinitions: CategoryDefinition[] = [
     color: "#92400e",
     group: "rent",
     createdAt: defaultCreatedAt,
-    updatedAt: defaultCreatedAt
+    updatedAt: defaultCreatedAt,
   },
   {
     id: "car",
@@ -76,7 +76,7 @@ export const defaultCategoryDefinitions: CategoryDefinition[] = [
     color: "#b45309",
     group: "car",
     createdAt: defaultCreatedAt,
-    updatedAt: defaultCreatedAt
+    updatedAt: defaultCreatedAt,
   },
   {
     id: "gas",
@@ -85,7 +85,7 @@ export const defaultCategoryDefinitions: CategoryDefinition[] = [
     color: "#ea580c",
     group: "car",
     createdAt: defaultCreatedAt,
-    updatedAt: defaultCreatedAt
+    updatedAt: defaultCreatedAt,
   },
   {
     id: "highway",
@@ -94,7 +94,7 @@ export const defaultCategoryDefinitions: CategoryDefinition[] = [
     color: "#c2410c",
     group: "car",
     createdAt: defaultCreatedAt,
-    updatedAt: defaultCreatedAt
+    updatedAt: defaultCreatedAt,
   },
   {
     id: "parking",
@@ -103,7 +103,7 @@ export const defaultCategoryDefinitions: CategoryDefinition[] = [
     color: "#a16207",
     group: "car",
     createdAt: defaultCreatedAt,
-    updatedAt: defaultCreatedAt
+    updatedAt: defaultCreatedAt,
   },
   {
     id: "medical",
@@ -111,7 +111,7 @@ export const defaultCategoryDefinitions: CategoryDefinition[] = [
     icon: "Cross",
     color: "#9a3412",
     createdAt: defaultCreatedAt,
-    updatedAt: defaultCreatedAt
+    updatedAt: defaultCreatedAt,
   },
   {
     id: "shopping",
@@ -119,7 +119,7 @@ export const defaultCategoryDefinitions: CategoryDefinition[] = [
     icon: "ShoppingCart",
     color: "#d97706",
     createdAt: defaultCreatedAt,
-    updatedAt: defaultCreatedAt
+    updatedAt: defaultCreatedAt,
   },
   {
     id: "utilities",
@@ -127,7 +127,7 @@ export const defaultCategoryDefinitions: CategoryDefinition[] = [
     icon: "Receipt",
     color: "#78350f",
     createdAt: defaultCreatedAt,
-    updatedAt: defaultCreatedAt
+    updatedAt: defaultCreatedAt,
   },
   {
     id: "school",
@@ -135,7 +135,7 @@ export const defaultCategoryDefinitions: CategoryDefinition[] = [
     icon: "GraduationCap",
     color: "#8f4a2f",
     createdAt: defaultCreatedAt,
-    updatedAt: defaultCreatedAt
+    updatedAt: defaultCreatedAt,
   },
   {
     id: "other",
@@ -144,8 +144,8 @@ export const defaultCategoryDefinitions: CategoryDefinition[] = [
     color: "#7c2d12",
     group: "other",
     createdAt: defaultCreatedAt,
-    updatedAt: defaultCreatedAt
-  }
+    updatedAt: defaultCreatedAt,
+  },
 ];
 
 export const categoryLabels: Record<string, string> = {
@@ -160,7 +160,7 @@ export const categoryLabels: Record<string, string> = {
   Shopping: "购物",
   Utilities: "水电煤网",
   School: "学校",
-  Other: "其他"
+  Other: "其他",
 };
 
 export function getCategoryLabel(category: string) {
@@ -174,10 +174,10 @@ export const paymentMethods = [
   "IC Card",
   "QR Payment",
   "Bank Transfer",
-  "Other"
+  "Other",
 ] as const;
 
-export type PaymentMethod = (typeof paymentMethods)[number];
+export type PaymentMethod = string;
 
 export const paymentMethodLabels: Record<PaymentMethod, string> = {
   Cash: "现金",
@@ -186,13 +186,16 @@ export const paymentMethodLabels: Record<PaymentMethod, string> = {
   "IC Card": "交通 IC 卡",
   "QR Payment": "二维码支付",
   "Bank Transfer": "银行转账",
-  Other: "其他"
+  Other: "其他",
 };
 
 export type Expense = {
   id: string;
   date: string;
   amount: number;
+  currency?: string;
+  recurringId?: string;
+  recurringMonth?: string;
   category: Category;
   memo: string;
   paymentMethod?: PaymentMethod | "";
@@ -203,6 +206,7 @@ export type Expense = {
 export type ExpenseInput = {
   date: string;
   amount: number;
+  currency?: string;
   category: Category;
   memo: string;
   paymentMethod?: PaymentMethod | "";
@@ -224,6 +228,7 @@ export type RecurringExpense = {
   id: string;
   name: string;
   amount: number;
+  currency?: string;
   category: Category;
   memo: string;
   frequency: "monthly";
@@ -238,6 +243,7 @@ export type RecurringExpense = {
 export type RecurringExpenseInput = {
   name: string;
   amount: number;
+  currency?: string;
   category: Category;
   memo: string;
   dayOfMonth: number;
