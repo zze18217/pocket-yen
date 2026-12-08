@@ -1,0 +1,11 @@
+node_modules
+.next
+out
+dist
+.env*.local
+.vercel
+*.log
+.DS_Store
+*.tsbuildinfo
+work/
+outputs/
