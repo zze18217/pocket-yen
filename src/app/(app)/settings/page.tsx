@@ -145,7 +145,10 @@ export default function SettingsPage() {
       <CurrencySettings />
       <PaymentSettings />
 
-      <div className="grid gap-4 xl:grid-cols-[1.05fr_0.95fr]">
+      <div
+        id="categories"
+        className="grid scroll-mt-24 gap-4 xl:grid-cols-[1.05fr_0.95fr]"
+      >
         <Card>
           <div className="mb-4">
             <h2 className="text-sm font-semibold">{t("管理分类")}</h2>

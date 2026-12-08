@@ -1,4 +1,4 @@
-# Pocket Yen
+# Penny Pocket
 
 日常生活记账工具。默认日语，支持中文、English 切换，可自定义分类与支付方式、多币种记账、在线汇率换算及月度固定支出。使用 Next.js App Router、TypeScript、Tailwind CSS 和 Recharts。
 

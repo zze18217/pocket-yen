@@ -44,7 +44,7 @@ export default function RecordsPage() {
         <Button
           variant="secondary"
           onClick={() =>
-            downloadCSV(expenses, "pocket-yen-all-records.csv", language)
+            downloadCSV(expenses, "penny-pocket-all-records.csv", language)
           }
         >
           <Download size={16} aria-hidden="true" />
@@ -55,7 +55,7 @@ export default function RecordsPage() {
           onClick={() =>
             downloadCSV(
               monthlyExpenses,
-              `pocket-yen-${selectedMonth}-records.csv`,
+              `penny-pocket-${selectedMonth}-records.csv`,
               language,
             )
           }

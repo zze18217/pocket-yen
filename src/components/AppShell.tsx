@@ -29,7 +29,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <Coins size={19} aria-hidden="true" />
           </span>
           <span>
-            <span className="block text-base font-semibold">Pocket Yen</span>
+            <span className="block text-base font-semibold">Penny Pocket</span>
             <span className="block text-xs text-muted">
               {t("通用记账工具")}
             </span>
@@ -73,7 +73,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <span className="grid size-8 place-items-center rounded-lg bg-yen text-white">
               <Coins size={16} aria-hidden="true" />
             </span>
-            <span className="text-sm font-semibold">Pocket Yen</span>
+            <span className="text-sm font-semibold">Penny Pocket</span>
           </Link>
           <LanguagePicker language={language} setLanguage={setLanguage} />
         </header>
@@ -83,6 +83,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         <main className="mx-auto w-full max-w-6xl px-4 pb-[calc(7rem+env(safe-area-inset-bottom))] pt-5 md:px-8 md:pb-10 md:pt-8">
           {children}
+          <footer
+            lang="en"
+            className="mt-10 border-t border-line pt-5 text-center text-xs leading-6 text-muted"
+          >
+            <p>Penny Pocket</p>
+            <p>
+              Contact:{" "}
+              <a
+                href="mailto:zze18217@gmail.com"
+                className="break-all underline underline-offset-2 hover:text-ink"
+              >
+                zze18217@gmail.com
+              </a>
+            </p>
+          </footer>
         </main>
       </div>
 

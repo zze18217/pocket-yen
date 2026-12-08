@@ -70,7 +70,7 @@ export default function DashboardPage() {
         <Button
           variant="secondary"
           onClick={() =>
-            downloadCSV(expenses, "pocket-yen-all-records.csv", language)
+            downloadCSV(expenses, "penny-pocket-all-records.csv", language)
           }
         >
           <Download size={16} aria-hidden="true" />

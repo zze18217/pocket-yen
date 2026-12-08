@@ -3,6 +3,11 @@ export const locales = { ja: "ja-JP", zh: "zh-CN", en: "en-US" };
 
 // Chinese source keys keep the existing UI copy readable during migration.
 const messages: Record<string, [string, string]> = {
+  吃饭: ["食事", "Food"],
+  编辑图表分类: ["表示カテゴリーを編集", "Edit chart categories"],
+  图表内容: ["グラフの内容", "Chart content"],
+  所选分类: ["選択したカテゴリー", "Selected category"],
+  完成: ["完了", "Done"],
   仪表盘: ["ホーム", "Dashboard"],
   添加: ["追加", "Add"],
   记录: ["履歴", "Records"],

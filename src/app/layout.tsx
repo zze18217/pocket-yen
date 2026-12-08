@@ -6,8 +6,9 @@ import { PreferencesProvider } from "@/components/PreferencesProvider";
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Pocket Yen",
-  description: "毎日の支出を、自分のペースで。Pocket Yen — シンプルな家計簿。",
+  title: "Penny Pocket",
+  description:
+    "毎日の支出を、自分のペースで。Penny Pocket — シンプルな家計簿。",
 };
 
 export default function RootLayout({
